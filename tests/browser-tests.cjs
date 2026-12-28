@@ -66,7 +66,7 @@ const server = http.createServer((req,res)=>{
     await page.locator("#img-file").setInputFiles({name:"sample.png",mimeType:"image/png",buffer:pngBuffer});
     await page.locator("#img-width").fill("100");
     await page.locator("#img-format").selectOption("image/jpeg");
-    await page.locator("#img-quality").fill("0.65");
+    await page.locator("#img-quality").evaluate(el=>{el.value="0.65";el.dispatchEvent(new Event("input",{bubbles:true}));el.dispatchEvent(new Event("change",{bubbles:true}));});
     const compressDownload=page.waitForEvent("download");
     await page.getByRole("button",{name:"Compress image"}).click();
     const compressed=await compressDownload;
