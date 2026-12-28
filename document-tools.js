@@ -131,7 +131,7 @@
     message(status,"Created an unprotected, image-based copy of "+pdf.numPages+" page(s). The correct password was required; the original was not changed.");
   }
   function render(tool){
-    const isUnlock=tool.special==="pdf-unlock",accept=tool.special==="word-pdf"?".docx,.doc":tool.special==="excel-pdf"?".xlsx,.xls":".pdf";
+    const isUnlock=tool.special==="pdf-unlock",accept=tool.special==="word-pdf"?".docx":tool.special==="excel-pdf"?".xlsx,.xls":".pdf";
     const f=field(isUnlock?"Choose password-protected PDF (max 25 MB)":"Choose file (max 25 MB)","document-file","file",accept);body.append(f.wrap);
     let passwordInput=null;
     if(isUnlock){const p=field("Enter the PDF's password","pdf-password","password");passwordInput=p.input;passwordInput.autocomplete="off";body.append(p.wrap);}
@@ -141,7 +141,7 @@
     run.addEventListener("click",async()=>{
       result.replaceChildren();preview.hidden=true;run.disabled=true;run.textContent="Working…";
       try{
-        const file=validFile(f.input.files&&f.input.files[0],tool.special==="word-pdf"?["docx","doc"]:tool.special==="excel-pdf"?["xlsx","xls"]:["pdf"]);
+        const file=validFile(f.input.files&&f.input.files[0],tool.special==="word-pdf"?["docx"]:tool.special==="excel-pdf"?["xlsx","xls"]:["pdf"]);
         if(tool.special==="pdf-word")await pdfToWord(file,result,status);
         else if(tool.special==="word-pdf")await wordToPdf(file,result,status);
         else if(tool.special==="pdf-excel")await pdfToExcel(file,result,status);
