@@ -1,0 +1,26 @@
+name: ToolNest QA
+on:
+  push:
+    branches: [main, qa-fixes]
+  pull_request:
+    branches: [main]
+jobs:
+  node-and-tool-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check JavaScript syntax
+        run: node --check app.js
+      - name: Run tool logic tests
+        run: node tests/tool-tests.cjs
+      - name: Check required site files
+        run: |
+          test -f index.html
+          test -f styles.css
+          test -f about.html
+          test -f privacy.html
+          test -f terms.html
+          test -f robots.txt
