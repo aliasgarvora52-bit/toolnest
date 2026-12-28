@@ -8,7 +8,9 @@ FILES
 - app.js: all 18 tool definitions and browser-side functionality
 - styles.css: responsive styling
 - about.html, privacy.html, terms.html: information and policy pages
-- robots.txt, sitemap.xml: search engine files
+- robots.txt: crawler rules; sitemap.xml will be added after the canonical production URL is confirmed
+- tests/tool-tests.cjs: automated regression tests for tool logic
+- .github/workflows/qa.yml: GitHub Actions QA workflow
 - favicon.svg: site icon
 
 DEPLOYMENT
@@ -30,10 +32,10 @@ QUALITY NOTES
 - Image tools support JPG, PNG and WebP inputs up to 20 MB. Image processing happens locally using browser image and canvas APIs. Some browsers may have different format support.
 
 BEFORE A PUBLIC LAUNCH
-1. Confirm the final canonical pages.dev URL or custom domain, then update sitemap.xml and add its URL to robots.txt.
+1. Confirm the canonical production URL, create sitemap.xml with that URL, and add the sitemap URL to robots.txt. A sitemap is not currently present.
 2. Review the privacy policy for the exact services enabled on the live website.
-3. Test the site on current desktop and mobile browsers.
-4. Test each tool with normal, empty, invalid, boundary and large inputs.
+3. Let the GitHub Actions QA workflow pass on each change.
+4. Test the site on current desktop and mobile browsers, including image uploads and downloads.
 5. Review accessibility, page performance and content quality.
 6. Add analytics or advertising only after updating disclosures and any required consent controls.
 
