@@ -49,4 +49,8 @@ assert.match(output("date", {a:"2024-02-28",b:"2024-03-01"}), /Difference: 2 day
 throws(() => output("date", {a:"2025-02-29",b:"2025-03-01"}), /valid calendar date/);
 assert.match(output("csv", {text:'Name,Note\nAsha,"Mumbai, India"\nJohn,"He said ""hi"""'}), /Data rows \(excluding header\): 2[\s\S]*Columns \(maximum\): 2/);
 throws(() => output("csv", {text:'Name,Note\nAsha,"missing close'}), /unclosed quoted field/);
-console.log("PASS: 18 tool definitions, 39 functional assertions. Image tools require browser-based file/canvas tests.");
+const docSandbox={window:{}};vm.runInNewContext(fs.readFileSync("document-tools.js","utf8"),docSandbox,{timeout:2000});
+assert.equal(docSandbox.window.documentTools.length,5,"five document tools are registered");
+assert.deepEqual(Array.from(docSandbox.window.documentTools,t=>t.id),["pdf-word","word-pdf","pdf-excel","excel-pdf","pdf-unlock"]);
+assert.equal(new Set(docSandbox.window.documentTools.map(t=>t.id)).size,5,"document tool IDs are unique");
+console.log("PASS: 18 existing tools, 5 document tools, 42 functional assertions. Document conversions receive browser end-to-end tests.");
