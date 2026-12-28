@@ -66,9 +66,31 @@
     download(await docx.Packer.toBlob(doc),file.name.replace(/\.pdf$/i,"")+".docx",result);
     message(status,"Converted "+pages.length+" page(s). Text is editable; original layout, images and complex formatting may not be preserved.");
   }
+  async function pdfTableRows(file){
+    const pdf=await pdfDocument(file);if(pdf.numPages>MAX_PAGES)throw new Error("This tool supports PDFs up to "+MAX_PAGES+" pages per conversion.");
+    const rows=[];
+    for(let p=1;p<=pdf.numPages;p++){
+      const page=await pdf.getPage(p),content=await page.getTextContent(),lines=[];
+      for(const item of content.items.filter(x=>typeof x.str==="string"&&x.str.trim())){
+        const y=Math.round(item.transform[5]);let line=lines.find(x=>Math.abs(x.y-y)<=3);
+        if(!line){line={y,items:[]};lines.push(line);}line.items.push({x:item.transform[4],width:item.width||0,text:item.str});
+      }
+      lines.sort((a,b)=>b.y-a.y);
+      for(const line of lines){
+        const items=line.items.sort((a,b)=>a.x-b.x);let cells=[],cell="",endX=null;
+        for(const item of items){
+          const gap=endX===null?0:item.x-endX;
+          if(cell&&gap>18){cells.push(cell.trim());cell=item.text;}else cell+=(cell?" ":"")+item.text;
+          endX=item.x+item.width;
+        }
+        if(cell.trim())cells.push(cell.trim());
+        if(cells.length)rows.push(["Page "+p,...cells]);
+      }
+    }
+    return rows;
+  }
   async function pdfToExcel(file,result,status){
-    const {pages}=await pdfText(file),XLSX=await load("xlsx"),rows=[];
-    pages.forEach((lines,p)=>lines.forEach(line=>{const cells=line.split(/\s{2,}|\t+/).map(x=>x.trim()).filter(Boolean);if(cells.length>1)rows.push(["Page "+(p+1),...cells]);else if(line.trim())rows.push(["Page "+(p+1),line.trim()]);}));
+    const rows=await pdfTableRows(file),XLSX=await load("xlsx");
     if(!rows.length)throw new Error("No selectable text was found. Scanned documents need OCR, which this version does not provide.");
     const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),"Extracted data");
     download(new Blob([XLSX.write(wb,{bookType:"xlsx",type:"array"})],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),file.name.replace(/\.pdf$/i,"")+".xlsx",result);
