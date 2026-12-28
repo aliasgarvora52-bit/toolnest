@@ -156,7 +156,7 @@ const server = http.createServer((req,res)=>{
     await page.getByRole("button",{name:"Open PDF and create unlocked copy"}).click();
     await page.locator("#document-result .download-link").waitFor({state:"visible",timeout:30000});
     assert.match(await page.locator("#document-result .download-link").getAttribute("download"),/unlocked\.pdf$/,"correct password creates unlocked PDF copy");
-    assert.match(await page.locator("#document-result").textContent(),/image-based copy/i,"PDF unlock explains export limitations");
+    assert.match(await page.locator("#tool-body").innerText(),/image-based copy/i,"PDF unlock explains export limitations");
     await page.locator("#close-dialog").click();
     await page.locator('[data-category="all"]').click();
 
