@@ -31,7 +31,7 @@ throws(() => output("discount", {price:"100",discount:"101"}), /between 0 and 10
 assert.match(output("emi", {principal:"12000",rate:"0",months:"12"}), /Monthly EMI: ₹1,000\.00/);
 throws(() => output("emi", {principal:"12000",rate:"8",months:"0"}), /whole number/);
 throws(() => output("emi", {principal:"12000",rate:"-1",months:"12"}), /cannot be negative/);
-assert.match(output("word", {text:"Hello world!\n\nSecond line."}), /Words: 5[\s\S]*Paragraphs: 2/);
+assert.match(output("word", {text:"Hello world!\n\nSecond line."}), /Words: 4[\s\S]*Paragraphs: 2/);
 assert.match(output("case", {text:"hello WORLD. next line"}), /Title Case\nHello World\. Next Line[\s\S]*Sentence case\nHello world\. Next line/);
 assert.equal(output("json", {text:'{"x":1}'}), '{\n  "x": 1\n}');
 throws(() => output("json", {text:"{bad json}"}), /Invalid JSON/);
