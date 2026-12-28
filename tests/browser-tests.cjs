@@ -116,7 +116,7 @@ const server = http.createServer((req,res)=>{
     const fixtures=await page.evaluate(async()=>{
       const {jsPDF}=window.jspdf;const pdf=new jsPDF();pdf.text("ToolNest conversion test",20,25);pdf.text("Item    Amount",20,40);pdf.text("Apples  12",20,50);
       const encrypted=new jsPDF({encryption:{userPassword:"correct-pass",ownerPassword:"owner-pass",userPermissions:["print","copy"]}});encrypted.text("Protected ToolNest test",20,25);
-      const doc=new window.docx.Document({sections:[{children:[new window.docx.Paragraph("ToolNest Word test"),new window.docx.Paragraph("Document conversion sample.")]}]});
+      const doc=new window.docx.Document({sections:[{children:[new window.docx.Paragraph({children:[new window.docx.TextRun("ToolNest Word test")]}),new window.docx.Paragraph({children:[new window.docx.TextRun("Document conversion sample.")]})]}]});
       const blob=await window.docx.Packer.toBlob(doc),doc64=await new Promise(resolve=>{const r=new FileReader();r.onload=()=>resolve(r.result.split(",")[1]);r.readAsDataURL(blob);});
       const wb=window.XLSX.utils.book_new();window.XLSX.utils.book_append_sheet(wb,window.XLSX.utils.aoa_to_sheet([["Item","Amount"],["Apples",12],["Oranges",8]]),"Sales");
       return {pdf64:pdf.output("datauristring").split(",")[1],encrypted64:encrypted.output("datauristring").split(",")[1],doc64,xlsx64:window.XLSX.write(wb,{bookType:"xlsx",type:"base64"})};
