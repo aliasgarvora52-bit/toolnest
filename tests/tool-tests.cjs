@@ -41,6 +41,7 @@ throws(() => output("base64", {mode:"Decode",text:"%%%"}), /Could not process/);
 assert.equal(output("url", {mode:"Decode",text:"hello%20world"}), "hello world");
 throws(() => output("url", {mode:"Decode",text:"%ZZ"}), /Invalid percent/);
 assert.match(output("sql", {text:"select id from users where active=1 order by id"}), /SELECT[\s\S]*\nFROM[\s\S]*\nWHERE[\s\S]*\nORDER BY/);
+assert.match(output("sql", {text:"select 'from here' as label from t -- from comment\nwhere id=1"}), /'from here'[\s\S]*-- from comment\nWHERE id=1/);
 assert.equal(output("diff", {a:"same",b:"same"}), "The texts are identical.");
 assert.match(output("diff", {a:"old",b:"new"}), /- 1: old[\s\S]*\+ 1: new/);
 assert.match(output("uuid", {}), /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
