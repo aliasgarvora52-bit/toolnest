@@ -114,7 +114,7 @@ const server = http.createServer((req,res)=>{
     await page.addScriptTag({url:"https://unpkg.com/docx@8.5.0/build/index.umd.js"});
     await page.addScriptTag({url:"https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"});
     const fixtures=await page.evaluate(async()=>{
-      const {jsPDF}=window.jspdf;const pdf=new jsPDF();pdf.text("ToolNest conversion test",20,25);pdf.text("Item    Amount",20,40);pdf.text("Apples  12",20,50);
+      const {jsPDF}=window.jspdf;const pdf=new jsPDF();pdf.text("ToolNest conversion test",20,25);pdf.text("Item",20,40);pdf.text("Amount",100,40);pdf.text("Apples",20,50);pdf.text("12",100,50);
       const encrypted=new jsPDF({encryption:{userPassword:"correct-pass",ownerPassword:"owner-pass",userPermissions:["print","copy"]}});encrypted.text("Protected ToolNest test",20,25);
       const doc=new window.docx.Document({sections:[{children:[new window.docx.Paragraph({children:[new window.docx.TextRun("ToolNest Word test")]}),new window.docx.Paragraph({children:[new window.docx.TextRun("Document conversion sample.")]})]}]});
       const blob=await window.docx.Packer.toBlob(doc),doc64=await new Promise(resolve=>{const r=new FileReader();r.onload=()=>resolve(r.result.split(",")[1]);r.readAsDataURL(blob);});
