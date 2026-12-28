@@ -111,7 +111,7 @@ const server = http.createServer((req,res)=>{
     await page.locator('[data-category="Documents"]').click();
     assert.equal(await page.locator(".tool-card").count(),5,"Documents category shows five document tools");
     await page.addScriptTag({url:"https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"});
-    await page.addScriptTag({url:"https://cdnjs.cloudflare.com/ajax/libs/docx/8.5.0/docx.umd.min.js"});
+    await page.addScriptTag({url:"https://unpkg.com/docx@8.5.0/build/index.umd.js"});
     await page.addScriptTag({url:"https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"});
     const fixtures=await page.evaluate(async()=>{
       const {jsPDF}=window.jspdf;const pdf=new jsPDF();pdf.text("ToolNest conversion test",20,25);pdf.text("Item    Amount",20,40);pdf.text("Apples  12",20,50);
