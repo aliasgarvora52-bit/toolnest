@@ -69,8 +69,10 @@ const server = http.createServer((req,res)=>{
     await page.locator(".tool-card").filter({hasText:"Image Resizer"}).click();
     await page.locator("#img-file").setInputFiles({name:"sample.png",mimeType:"image/png",buffer:pngBuffer});
     await page.locator("#img-width").fill("40");
-    const resizeDownload=page.waitForEvent("download");
     await page.getByRole("button",{name:"Resize image"}).click();
+    await page.locator(".download-link").waitFor({state:"visible"});
+    const resizeDownload=page.waitForEvent("download");
+    await page.locator(".download-link").click();
     const resized=await resizeDownload;
     const resizedPath=path.join(temp,await resized.suggestedFilename());
     await resized.saveAs(resizedPath);
@@ -83,8 +85,10 @@ const server = http.createServer((req,res)=>{
     await page.locator("#img-width").fill("100");
     await page.locator("#img-format").selectOption("image/jpeg");
     await page.locator("#img-quality").evaluate(el=>{el.value="0.65";el.dispatchEvent(new Event("input",{bubbles:true}));el.dispatchEvent(new Event("change",{bubbles:true}));});
-    const compressDownload=page.waitForEvent("download");
     await page.getByRole("button",{name:"Compress image"}).click();
+    await page.locator(".download-link").waitFor({state:"visible"});
+    const compressDownload=page.waitForEvent("download");
+    await page.locator(".download-link").click();
     const compressed=await compressDownload;
     assert.match(compressed.suggestedFilename(),/\.jpg$/,"compressor exports selected JPG format");
     assert.match(await page.locator("#img-result").textContent(),/Original:.*Output:/,"compressor reports file sizes");
