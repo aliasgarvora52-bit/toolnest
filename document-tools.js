@@ -139,16 +139,18 @@
     const pdf=await pdfDocument(file,password);
     if(pdf.numPages>MAX_PAGES)throw new Error("For safe browser processing, this tool supports up to "+MAX_PAGES+" pages.");
     const {jsPDF}=await load("jspdf"),out=new jsPDF("p","mm","a4");
+    preview.replaceChildren();const note=document.createElement("p");note.textContent="PDF opened successfully. The preview and exported copy use page images; selectable text, links, forms and accessibility structure are not preserved.";preview.append(note);
     for(let n=1;n<=pdf.numPages;n++){
       const page=await pdf.getPage(n),viewport=page.getViewport({scale:1.5}),canvas=document.createElement("canvas");
       canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
       await page.render({canvasContext:canvas.getContext("2d"),viewport}).promise;
       if(n>1)out.addPage();
       const data=canvas.toDataURL("image/jpeg",0.88),scale=Math.min(198/canvas.width,285/canvas.height),w=canvas.width*scale,h=canvas.height*scale;
-      out.addImage(data,"JPEG",(210-w)/2,(297-h)/2,w,h);canvas.width=0;canvas.height=0;
+      out.addImage(data,"JPEG",(210-w)/2,(297-h)/2,w,h);
+      const image=document.createElement("img");image.className="pdf-preview-page";image.alt="PDF page "+n;image.src=data;preview.append(image);
+      canvas.width=0;canvas.height=0;
       message(status,"Password accepted. Preparing page "+n+" of "+pdf.numPages+"…");
     }
-    preview.textContent="PDF opened successfully. Export is image-based: selectable text, links, forms and accessibility structure are not preserved.";
     download(out.output("blob"),file.name.replace(/\.pdf$/i,"")+"-unlocked.pdf",result);
     message(status,"Created an unprotected, image-based copy of "+pdf.numPages+" page(s). The correct password was required; the original was not changed.");
   }
