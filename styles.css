@@ -7,3 +7,5 @@
 button:focus-visible,a:focus-visible{outline:3px solid #7896ff;outline-offset:3px}
 .field input[type=range]{padding:0;accent-color:var(--blue)}
 @media(max-width:560px){dialog{padding:20px}.field input,.field textarea,.field select{font-size:16px}.dialog-head h2{font-size:21px}}
+
+.pdf-preview-page{display:block;width:100%;height:auto;max-width:520px;margin:12px auto;border:1px solid var(--line);border-radius:8px;background:#fff}
