@@ -157,6 +157,7 @@ const server = http.createServer((req,res)=>{
     await page.locator("#document-result .download-link").waitFor({state:"visible",timeout:30000});
     assert.match(await page.locator("#document-result .download-link").getAttribute("download"),/unlocked\.pdf$/,"correct password creates unlocked PDF copy");
     assert.match(await page.locator("#tool-body").innerText(),/image-based copy/i,"PDF unlock explains export limitations");
+    assert.equal(await page.locator(".pdf-preview-page").count(),1,"PDF Unlock renders a page preview after password validation");
     await page.locator("#close-dialog").click();
     await page.locator('[data-category="all"]').click();
 
