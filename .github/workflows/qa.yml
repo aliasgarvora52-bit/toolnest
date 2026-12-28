@@ -1,7 +1,7 @@
 name: ToolNest QA
 on:
   push:
-    branches: [main, qa-fixes]
+    branches: [main, qa-fixes, qa-cleanroom]
   pull_request:
     branches: [main]
 jobs:
@@ -24,3 +24,9 @@ jobs:
           test -f privacy.html
           test -f terms.html
           test -f robots.txt
+      - name: Install Playwright
+        run: npm install --no-save playwright@1.55.0
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run browser tests
+        run: node tests/browser-tests.cjs
