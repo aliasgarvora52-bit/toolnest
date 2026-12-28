@@ -7,7 +7,8 @@ const { chromium } = require("playwright");
 const root = process.cwd();
 const mime = {".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".svg":"image/svg+xml",".txt":"text/plain; charset=utf-8"};
 const server = http.createServer((req,res)=>{
-  const pathname = decodeURIComponent(new URL(req.url,"http://localhost").pathname);
+  const requested = decodeURIComponent(new URL(req.url,"http://localhost").pathname);
+  const pathname = requested === "/" ? "/index.html" : requested;
   const file = path.resolve(root,"."+pathname);
   if(!file.startsWith(root+path.sep) && file!==path.join(root,"index.html")){res.writeHead(403);return res.end("Forbidden");}
   fs.readFile(file,(err,data)=>{if(err){res.writeHead(404);return res.end("Not found");}res.writeHead(200,{"content-type":mime[path.extname(file)]||"application/octet-stream"});res.end(data);});
