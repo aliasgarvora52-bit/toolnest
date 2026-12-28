@@ -24,6 +24,7 @@ jobs:
           test -f privacy.html
           test -f terms.html
           test -f robots.txt
+          test -f document-tools.js
       - name: Install Playwright
         run: npm install --no-save playwright@1.55.0
       - name: Install Chromium
