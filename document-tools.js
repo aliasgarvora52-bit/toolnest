@@ -60,7 +60,7 @@
   }
   async function pdfToWord(file,result,status){
     const {pages}=await pdfText(file),docx=await load("docx"),paragraphs=[];
-    pages.forEach((lines,i)=>{if(i)paragraphs.push(new docx.Paragraph(""));lines.forEach(line=>paragraphs.push(new docx.Paragraph(line)));});
+    pages.forEach((lines,i)=>{if(i)paragraphs.push(new docx.Paragraph({children:[]}));lines.forEach(line=>paragraphs.push(new docx.Paragraph({children:[new docx.TextRun(line)]})));});
     if(!paragraphs.length)throw new Error("No selectable text was found. This PDF may contain scanned images; OCR is not included.");
     const doc=new docx.Document({sections:[{children:paragraphs}]});
     download(await docx.Packer.toBlob(doc),file.name.replace(/\.pdf$/i,"")+".docx",result);
