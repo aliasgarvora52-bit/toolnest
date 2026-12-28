@@ -18,7 +18,7 @@ DEPLOYMENT
 The site is designed for Cloudflare Pages. Connect the GitHub repository and deploy the repository root. Keep index.html at the root. A new commit to the connected production branch triggers a deployment.
 
 PRIVACY
-Calculator, text, developer, image and document operations are designed to run in the visitor's browser. Document conversion uses third-party JavaScript libraries loaded from cdnjs; document contents are processed locally and are not sent to ToolNest's own conversion server. The website currently imports fonts from Google Fonts. Cloudflare Pages may process technical request information for hosting and security. The current starter code does not include an analytics script or active advertising code. Review the privacy policy whenever third-party services are added.
+Calculator, text, developer, image and document operations are designed to run in the visitor's browser. Document conversion uses third-party JavaScript libraries loaded from cdnjs and unpkg; document contents are processed locally and are not sent to ToolNest's own conversion server. The website currently imports fonts from Google Fonts. Cloudflare Pages may process technical request information for hosting and security. The current starter code does not include an analytics script or active advertising code. Review the privacy policy whenever third-party services are added.
 
 ADVERTISING
 The homepage contains an advertisement placeholder only. Do not add advertising code until the site has original, useful content and has been reviewed against the advertising provider's policies. Never click your own ads or encourage visitors to click ads. No traffic or revenue is guaranteed.
