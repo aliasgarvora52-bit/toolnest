@@ -19,7 +19,8 @@ const tools=[
 {id:"image",name:"Image Resizer",cat:"Image",icon:"▧",desc:"Resize an image by width while preserving its aspect ratio.",special:"resize"},
 {id:"compress",name:"Image Compressor",cat:"Image",icon:"◩",desc:"Compress JPG, PNG or WebP images and compare file sizes.",special:"compress"}
 ];
-if (typeof window !== "undefined" && window.documentTools) tools.push(...window.documentTools);{if(value===""||!Number.isFinite(Number(value)))throw Error("Enter a valid "+label+".");return Number(value);}
+if (typeof window !== "undefined" && window.documentTools) tools.push(...window.documentTools);
+function finite(value,label){if(value===""||!Number.isFinite(Number(value)))throw Error("Enter a valid "+label+".");return Number(value);}
 function positive(value,label,allowZero=false){const n=finite(value,label);if(allowZero?n<0:n<=0)throw Error(label+(allowZero?" cannot be negative.":" must be greater than zero."));return n;}
 function money(n){return "₹"+Number(n).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});}
 function parseDate(value){if(!/^\d{4}-\d{2}-\d{2}$/.test(value||""))throw Error("Choose both valid dates.");const d=new Date(value+"T00:00:00Z");if(Number.isNaN(d.getTime())||d.toISOString().slice(0,10)!==value)throw Error("Choose a valid calendar date.");return d.getTime();}
