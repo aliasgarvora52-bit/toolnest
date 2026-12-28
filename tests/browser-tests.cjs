@@ -17,7 +17,9 @@ const server = http.createServer((req,res)=>{
   try{
     await new Promise(resolve=>server.listen(4173,"127.0.0.1",resolve));
     browser=await chromium.launch({headless:true});
-    const page=await browser.newPage({viewport:{width:1365,height:900},acceptDownloads:true});
+    const context=await browser.newContext({viewport:{width:1365,height:900},acceptDownloads:true});
+    await context.grantPermissions(["clipboard-read","clipboard-write"],{origin:"http://127.0.0.1:4173"});
+    const page=await context.newPage();
     const pageErrors=[];
     page.on("pageerror",e=>pageErrors.push(e.message));
     await page.goto("http://127.0.0.1:4173/",{waitUntil:"domcontentloaded"});
@@ -44,6 +46,19 @@ const server = http.createServer((req,res)=>{
       await page.locator("#close-dialog").click();
       await page.locator("#tool-dialog").waitFor({state:"hidden"});
     }
+    await page.locator(".tool-card").filter({hasText:"GST Calculator"}).click();
+    await page.locator("#tool-body .action").first().click();
+    const copiedValue=await page.locator("#result").textContent();
+    await page.locator("#copy-result").click();
+    await page.getByRole("button",{name:"Copied"}).waitFor();
+    assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),copiedValue,"copy result copies exact result text");
+    await page.locator("#close-dialog").click();
+    await page.locator(".tool-card").filter({hasText:"Percentage Calculator"}).click();
+    await page.locator("#f-whole").fill("0");
+    await page.locator("#tool-body .action").first().click();
+    assert.equal(await page.locator("#result").evaluate(el=>el.classList.contains("error")),true,"invalid calculator input is visibly marked");
+    assert.match(await page.locator("#result").textContent(),/Total cannot be zero/);
+    await page.locator("#close-dialog").click();
     await page.setViewportSize({width:390,height:844});
     const mobileColumns=await page.locator("#tool-grid").evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(" ").length);
     assert.equal(mobileColumns,2,"mobile layout uses two tool columns");
@@ -74,6 +89,14 @@ const server = http.createServer((req,res)=>{
     assert.match(await page.locator("#img-result").textContent(),/Original:.*Output:/,"compressor reports file sizes");
     await page.locator("#close-dialog").click();
     await page.locator(".tool-card").filter({hasText:"Image Resizer"}).click();
+    await page.getByRole("button",{name:"Resize image"}).click();
+    assert.match(await page.locator("#img-result").textContent(),/Choose an image first/,"missing image is rejected");
+    await page.locator("#img-file").setInputFiles({name:"notes.txt",mimeType:"text/plain",buffer:Buffer.from("not an image")});
+    await page.getByRole("button",{name:"Resize image"}).click();
+    assert.match(await page.locator("#img-result").textContent(),/Unsupported format/,"unsupported image format is rejected");
+    await page.locator("#img-file").setInputFiles({name:"large.png",mimeType:"image/png",buffer:Buffer.alloc(20*1024*1024+1)});
+    await page.getByRole("button",{name:"Resize image"}).click();
+    assert.match(await page.locator("#img-result").textContent(),/larger than 20 MB/,"oversized image is rejected before decoding");
     await page.locator("#img-width").fill("0");
     await page.locator("#img-file").setInputFiles({name:"sample.png",mimeType:"image/png",buffer:pngBuffer});
     await page.getByRole("button",{name:"Resize image"}).click();
