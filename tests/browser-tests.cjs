@@ -42,7 +42,7 @@ const server = http.createServer((req,res)=>{
       await page.getByRole("heading",{name}).waitFor();
       const inputValues=await page.locator("#tool-body input:not([type=file]), #tool-body textarea").evaluateAll(els=>els.map(el=>el.value));
       assert.ok(inputValues.every(value=>value===""),name+" opens with empty data fields");
-      const sampleInputs={amount:"1000",part:"25",whole:"200",numbers:"10, 20, 30",cost:"700",sell:"1000",price:"1500",discount:"20",principal:"500000",rate:"9",months:"60",text:"Sample text",a:"2026-01-01",b:"2026-12-31"};
+      const sampleInputs={amount:"1000",part:"25",whole:"200",numbers:"10, 20, 30",cost:"700",sell:"1000",price:"1500",discount:"20",principal:"500000",rate:"9",months:"60",text:name==="JSON Formatter"?"{\"sample\":true}":"Sample text",a:"2026-01-01",b:"2026-12-31"};
       for(const [id,value] of Object.entries(sampleInputs)){
         const input=page.locator("#f-"+id);
         if(await input.count()){if(await input.evaluate(el=>el.tagName==="SELECT")){const exists=await input.locator("option").evaluateAll((opts,v)=>opts.some(o=>o.value===v),value);if(exists)await input.selectOption(value);}else await input.fill(value);}
