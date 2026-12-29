@@ -11,7 +11,7 @@ const server = http.createServer((req,res)=>{
   const pathname = requested === "/" ? "/index.html" : requested;
   const file = path.resolve(root,"."+pathname);
   if(!file.startsWith(root+path.sep) && file!==path.join(root,"index.html")){res.writeHead(403);return res.end("Forbidden");}
-  fs.readFile(file,(err,data)=>{if(err){res.writeHead(404);return res.end("Not found");}res.writeHead(200,{"content-type":mime[path.extname(file)]||"application/octet-stream"});res.end(data);});
+  fs.readFile(file,(err,data)=>{if(err){res.writeHead(404);return res.end("Not found");}res.writeHead(200,{"content-type":mime[path.extname(file)]||"application/octet-stream","Cross-Origin-Opener-Policy":"same-origin","Cross-Origin-Embedder-Policy":"require-corp"});res.end(data);});
 });
 (async()=>{
   let browser;
@@ -25,8 +25,8 @@ const server = http.createServer((req,res)=>{
     page.on("pageerror",e=>pageErrors.push(e.message));
     await page.goto("http://127.0.0.1:4173/",{waitUntil:"domcontentloaded"});
     await page.waitForSelector(".tool-card");
-    assert.equal(await page.locator(".tool-card").count(),23,"homepage lists all 23 tools");
-    assert.match(await page.locator("#tool-count").textContent(),/23 tools/);
+    assert.equal(await page.locator(".tool-card").count(),26,"homepage lists all 26 tools");
+    assert.match(await page.locator("#tool-count").textContent(),/26 tools/);
     await page.locator("#search").fill("GST");
     assert.equal(await page.locator(".tool-card").count(),1,"search filters tools");
     assert.match(await page.locator(".tool-card").first().textContent(),/GST Calculator/);
@@ -42,10 +42,10 @@ const server = http.createServer((req,res)=>{
       await page.getByRole("heading",{name}).waitFor();
       const inputValues=await page.locator("#tool-body input:not([type=file]), #tool-body textarea").evaluateAll(els=>els.map(el=>el.value));
       assert.ok(inputValues.every(value=>value===""),name+" opens with empty data fields");
-      const sampleInputs={amount:"1000",part:"25",whole:"200",numbers:"10, 20, 30",cost:"700",sell:"1000",price:"1500",discount:"20",principal:"500000",rate:"9",months:"60",text:"Sample text",a:"2026-01-01",b:"2026-12-31"};
+      const sampleInputs={amount:"1000",part:"25",whole:"200",numbers:"10, 20, 30",cost:"700",sell:"1000",price:"1500",discount:"20",principal:"500000",rate:"9",months:"60",text:name==="JSON Formatter"?"{\"sample\":true}":"Sample text",a:"2026-01-01",b:"2026-12-31"};
       for(const [id,value] of Object.entries(sampleInputs)){
         const input=page.locator("#f-"+id);
-        if(await input.count())await input.fill(value);
+        if(await input.count()){if(await input.evaluate(el=>el.tagName==="SELECT")){const exists=await input.locator("option").evaluateAll((opts,v)=>opts.some(o=>o.value===v),value);if(exists)await input.selectOption(value);}else await input.fill(value);}
       }
       await page.locator("#tool-body .action").first().click();
       await page.locator("#result").waitFor({state:"visible"});
@@ -55,6 +55,7 @@ const server = http.createServer((req,res)=>{
       await page.locator("#tool-dialog").waitFor({state:"hidden"});
     }
     await page.locator(".tool-card").filter({hasText:"GST Calculator"}).click();
+    await page.locator("#f-amount").fill("1000");
     await page.locator("#tool-body .action").first().click();
     const copiedValue=await page.locator("#result").textContent();
     await page.locator("#copy-result").click();
@@ -62,11 +63,27 @@ const server = http.createServer((req,res)=>{
     assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),copiedValue,"copy result copies exact result text");
     await page.locator("#close-dialog").click();
     await page.locator(".tool-card").filter({hasText:"Percentage Calculator"}).click();
+    await page.locator("#f-part").fill("1");
     await page.locator("#f-whole").fill("0");
     await page.locator("#tool-body .action").first().click();
     assert.equal(await page.locator("#result").evaluate(el=>el.classList.contains("error")),true,"invalid calculator input is visibly marked");
     assert.match(await page.locator("#result").textContent(),/Total cannot be zero/);
     await page.locator("#close-dialog").click();
+    await page.locator('[data-category="Media"]').click();
+    assert.equal(await page.locator(".tool-card").count(),3,"media category includes audio/video converters and social downloader");
+    await page.locator(".tool-card").filter({hasText:"YouTube & Instagram Download Assistant"}).click();
+    await page.locator("#social-url").fill("https://youtu.be/1J999PL2E9M?si=sample");
+    await page.getByRole("button",{name:"Check download options"}).click();
+    assert.match(await page.locator("#social-result").textContent(),/YouTube link detected/);
+    assert.equal(await page.locator("#social-result a").count(),1,"YouTube Studio official route is shown");
+    await page.locator("#social-url").fill("https://www.instagram.com/reel/ABC123/");
+    await page.getByRole("button",{name:"Check download options"}).click();
+    assert.match(await page.locator("#social-result").textContent(),/Instagram link detected/);
+    await page.locator("#social-url").fill("https://example.com/video");
+    await page.getByRole("button",{name:"Check download options"}).click();
+    assert.match(await page.locator("#social-result").textContent(),/Enter a valid YouTube or Instagram URL/);
+    await page.locator("#close-dialog").click();
+    await page.locator('[data-category="all"]').click();
     await page.setViewportSize({width:390,height:844});
     const mobileColumns=await page.locator("#tool-grid").evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(" ").length);
     assert.equal(mobileColumns,2,"mobile layout uses two tool columns");
@@ -74,6 +91,9 @@ const server = http.createServer((req,res)=>{
     const pngBuffer=Buffer.from(pngBase64,"base64");
     const temp=await fs.promises.mkdtemp(path.join(os.tmpdir(),"toolnest-qa-"));
     await page.locator(".tool-card").filter({hasText:"Image Resizer"}).click();
+    assert.equal(await page.locator("#img-width").inputValue(),"","image resizer width starts empty");
+    assert.equal(await page.locator("#img-height").inputValue(),"","image resizer height starts empty");
+    assert.equal(await page.locator("#img-keep-ratio").isChecked(),true,"aspect ratio is preserved by default");
     await page.locator("#img-file").setInputFiles({name:"sample.png",mimeType:"image/png",buffer:pngBuffer});
     await page.locator("#img-width").fill("40");
     await page.getByRole("button",{name:"Resize image"}).click();
@@ -86,6 +106,36 @@ const server = http.createServer((req,res)=>{
     const resizedBase64=(await fs.promises.readFile(resizedPath)).toString("base64");
     const resizedSize=await page.evaluate(async b64=>{const blob=await fetch("data:image/png;base64,"+b64).then(r=>r.blob());const bmp=await createImageBitmap(blob);const v={width:bmp.width,height:bmp.height};bmp.close();return v;},resizedBase64);
     assert.deepEqual(resizedSize,{width:40,height:20},"image resizer preserves aspect ratio and output width");
+    await page.locator("#close-dialog").click();
+    await page.locator(".tool-card").filter({hasText:"Image Resizer"}).click();
+    await page.locator("#img-file").setInputFiles({name:"sample.png",mimeType:"image/png",buffer:pngBuffer});
+    await page.locator("#img-height").fill("10");
+    await page.getByRole("button",{name:"Resize image"}).click();
+    await page.locator(".download-link").waitFor({state:"visible"});
+    const heightDownload=page.waitForEvent("download");
+    await page.locator(".download-link").click();
+    const heightFile=await heightDownload;
+    const heightPath=path.join(temp,await heightFile.suggestedFilename());
+    await heightFile.saveAs(heightPath);
+    const heightBase64=(await fs.promises.readFile(heightPath)).toString("base64");
+    const heightSize=await page.evaluate(async b64=>{const blob=await fetch("data:image/png;base64,"+b64).then(r=>r.blob());const bmp=await createImageBitmap(blob);const v={width:bmp.width,height:bmp.height};bmp.close();return v;},heightBase64);
+    assert.deepEqual(heightSize,{width:20,height:10},"height-only resize preserves aspect ratio");
+    await page.locator("#close-dialog").click();
+    await page.locator(".tool-card").filter({hasText:"Image Resizer"}).click();
+    await page.locator("#img-file").setInputFiles({name:"sample.png",mimeType:"image/png",buffer:pngBuffer});
+    await page.locator("#img-width").fill("80");
+    await page.locator("#img-height").fill("30");
+    await page.locator("#img-keep-ratio").uncheck();
+    await page.getByRole("button",{name:"Resize image"}).click();
+    await page.locator(".download-link").waitFor({state:"visible"});
+    const exactDownload=page.waitForEvent("download");
+    await page.locator(".download-link").click();
+    const exactFile=await exactDownload;
+    const exactPath=path.join(temp,await exactFile.suggestedFilename());
+    await exactFile.saveAs(exactPath);
+    const exactBase64=(await fs.promises.readFile(exactPath)).toString("base64");
+    const exactSize=await page.evaluate(async b64=>{const blob=await fetch("data:image/png;base64,"+b64).then(r=>r.blob());const bmp=await createImageBitmap(blob);const v={width:bmp.width,height:bmp.height};bmp.close();return v;},exactBase64);
+    assert.deepEqual(exactSize,{width:80,height:30},"aspect ratio can be disabled for exact width and height");
     await page.locator("#close-dialog").click();
     await page.locator(".tool-card").filter({hasText:"Image Compressor"}).click();
     await page.locator("#img-file").setInputFiles({name:"sample.png",mimeType:"image/png",buffer:pngBuffer});
@@ -112,7 +162,7 @@ const server = http.createServer((req,res)=>{
     await page.locator("#img-width").fill("0");
     await page.locator("#img-file").setInputFiles({name:"sample.png",mimeType:"image/png",buffer:pngBuffer});
     await page.getByRole("button",{name:"Resize image"}).click();
-    assert.match(await page.locator("#img-result").textContent(),/Width must be a whole number/,"invalid width is rejected");
+    assert.match(await page.locator("#img-result").textContent(),/Width and height must be whole numbers/,"invalid width is rejected");
     await page.locator("#close-dialog").click();
 
     await page.locator('[data-category="Documents"]').click();
@@ -174,10 +224,40 @@ const server = http.createServer((req,res)=>{
     assert.match(await page.locator("#tool-body").innerText(),/image-based copy/i,"PDF unlock explains export limitations");
     assert.equal(await page.locator(".pdf-preview-page").count(),1,"PDF Unlock renders a page preview after password validation");
     await page.locator("#close-dialog").click();
+    await page.locator('[data-category="Media"]').click();
+    assert.equal(await page.locator(".tool-card").count(),3,"Media category shows audio/video converters and social download assistant");
+    const wavBase64=await page.evaluate(()=>{
+      const rate=8000,samples=rate,buffer=new ArrayBuffer(44+samples*2),view=new DataView(buffer);
+      const put=(offset,value)=>{for(let i=0;i<value.length;i++)view.setUint8(offset+i,value.charCodeAt(i));};
+      put(0,"RIFF");view.setUint32(4,36+samples*2,true);put(8,"WAVE");put(12,"fmt ");view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,1,true);view.setUint32(24,rate,true);view.setUint32(28,rate*2,true);view.setUint16(32,2,true);view.setUint16(34,16,true);put(36,"data");view.setUint32(40,samples*2,true);
+      for(let i=0;i<samples;i++)view.setInt16(44+i*2,Math.round(Math.sin(2*Math.PI*440*i/rate)*7000),true);
+      let binary="";for(const b of new Uint8Array(buffer))binary+=String.fromCharCode(b);return btoa(binary);
+    });
+    await page.locator(".tool-card").filter({hasText:"Audio to Video Converter"}).click();
+    await page.locator("#media-input").setInputFiles({name:"tone.wav",mimeType:"audio/wav",buffer:toBuffer(wavBase64)});
+    await page.getByRole("button",{name:"Convert audio to video"}).click();
+    await page.waitForFunction(()=>document.querySelector("#media-result .download-link")||document.querySelector("#media-result.error"),{timeout:180000}).catch(()=>{});
+    if(!(await page.locator("#media-result .download-link").count())) throw new Error("Audio-to-video conversion did not finish: "+(await page.locator("#media-result").innerText()));
+    assert.match(await page.locator("#media-result .download-link").getAttribute("download"),/\.mp4$/,"audio to video creates MP4");
+    const mp4Base64=await page.locator("#media-result .download-link").evaluate(async a=>{const b=await fetch(a.href).then(r=>r.arrayBuffer());let s="";for(const x of new Uint8Array(b))s+=String.fromCharCode(x);return btoa(s);});
+    const mp4Buffer=toBuffer(mp4Base64);
+    assert.ok(mp4Buffer.length>1000,"audio to video output contains media data");
+    assert.equal(mp4Buffer.toString("ascii",4,8),"ftyp","audio to video output has an MP4 signature");
+    await page.locator("#close-dialog").click();
+    await page.locator(".tool-card").filter({hasText:"Video to Audio Converter"}).click();
+    await page.locator("#media-input").setInputFiles({name:"created.mp4",mimeType:"video/mp4",buffer:mp4Buffer});
+    await page.locator("#media-output").selectOption("mp3");
+    await page.locator("#tool-body").getByRole("button",{name:"Extract audio from video",exact:true}).click();
+    await page.locator("#media-result .download-link").waitFor({state:"visible",timeout:180000});
+    assert.match(await page.locator("#media-result .download-link").getAttribute("download"),/\.mp3$/,"video to audio creates MP3");
+    const mp3Info=await page.locator("#media-result .download-link").evaluate(async a=>{const b=await fetch(a.href).then(r=>r.arrayBuffer());return {size:b.byteLength,head:Array.from(new Uint8Array(b.slice(0,3)))};});
+    assert.ok(mp3Info.size>100,"video to audio output is not empty");
+    assert.ok(String.fromCharCode(...mp3Info.head)==="ID3"||mp3Info.head[0]===255,"video to audio output has an MP3 signature");
+    await page.locator("#close-dialog").click();
     await page.locator('[data-category="all"]').click();
 
     assert.deepEqual(pageErrors,[],"no uncaught browser JavaScript errors");
-    console.log("PASS: homepage, search, categories, 16 tool dialogs and outputs, mobile grid, image resize/download, image compression/JPG export, invalid image width, and browser error checks.");
+    console.log("PASS: homepage, search, categories, 16 tool dialogs and outputs, mobile grid, image resize/download, image compression, document conversions, audio-to-video MP4, video-to-audio MP3, and browser error checks.");
     await fs.promises.rm(temp,{recursive:true,force:true});
   }finally{
     if(browser)await browser.close();
