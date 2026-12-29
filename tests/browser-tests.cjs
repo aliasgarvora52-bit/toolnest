@@ -236,7 +236,8 @@ const server = http.createServer((req,res)=>{
     await page.locator(".tool-card").filter({hasText:"Audio to Video Converter"}).click();
     await page.locator("#media-input").setInputFiles({name:"tone.wav",mimeType:"audio/wav",buffer:toBuffer(wavBase64)});
     await page.getByRole("button",{name:"Convert audio to video"}).click();
-    await page.locator("#media-result .download-link").waitFor({state:"visible",timeout:180000});
+    await page.waitForFunction(()=>document.querySelector("#media-result .download-link")||document.querySelector("#media-result.error"),{timeout:180000}).catch(()=>{});
+    if(!(await page.locator("#media-result .download-link").count())) throw new Error("Audio-to-video conversion did not finish: "+(await page.locator("#media-result").innerText()));
     assert.match(await page.locator("#media-result .download-link").getAttribute("download"),/\.mp4$/,"audio to video creates MP4");
     const mp4Base64=await page.locator("#media-result .download-link").evaluate(async a=>{const b=await fetch(a.href).then(r=>r.arrayBuffer());let s="";for(const x of new Uint8Array(b))s+=String.fromCharCode(x);return btoa(s);});
     const mp4Buffer=toBuffer(mp4Base64);
