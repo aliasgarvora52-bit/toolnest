@@ -106,6 +106,7 @@ const server = http.createServer((req,res)=>{
     const resizedBase64=(await fs.promises.readFile(resizedPath)).toString("base64");
     const resizedSize=await page.evaluate(async b64=>{const blob=await fetch("data:image/png;base64,"+b64).then(r=>r.blob());const bmp=await createImageBitmap(blob);const v={width:bmp.width,height:bmp.height};bmp.close();return v;},resizedBase64);
     assert.deepEqual(resizedSize,{width:40,height:20},"image resizer preserves aspect ratio and output width");
+    await page.locator("#close-dialog").click();
     await page.locator(".tool-card").filter({hasText:"Image Resizer"}).click();
     await page.locator("#img-file").setInputFiles({name:"sample.png",mimeType:"image/png",buffer:pngBuffer});
     await page.locator("#img-height").fill("10");
@@ -117,6 +118,7 @@ const server = http.createServer((req,res)=>{
     const heightBase64=(await fs.promises.readFile(heightPath)).toString("base64");
     const heightSize=await page.evaluate(async b64=>{const blob=await fetch("data:image/png;base64,"+b64).then(r=>r.blob());const bmp=await createImageBitmap(blob);const v={width:bmp.width,height:bmp.height};bmp.close();return v;},heightBase64);
     assert.deepEqual(heightSize,{width:20,height:10},"height-only resize preserves aspect ratio");
+    await page.locator("#close-dialog").click();
     await page.locator(".tool-card").filter({hasText:"Image Resizer"}).click();
     await page.locator("#img-file").setInputFiles({name:"sample.png",mimeType:"image/png",buffer:pngBuffer});
     await page.locator("#img-width").fill("80");
