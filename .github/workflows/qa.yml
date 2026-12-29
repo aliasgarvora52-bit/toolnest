@@ -16,6 +16,8 @@ jobs:
         run: node --check app.js
       - name: Check document conversion JavaScript syntax
         run: node --check document-tools.js
+      - name: Check media conversion JavaScript syntax
+        run: node --check audio-video-tools.js
       - name: Run tool logic tests
         run: node tests/tool-tests.cjs
       - name: Check required site files
@@ -27,6 +29,7 @@ jobs:
           test -f terms.html
           test -f robots.txt
           test -f document-tools.js
+          test -f audio-video-tools.js
       - name: Install Playwright
         run: npm install --no-save playwright@1.55.0
       - name: Install Chromium
