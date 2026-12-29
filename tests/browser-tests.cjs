@@ -225,7 +225,7 @@ const server = http.createServer((req,res)=>{
     assert.equal(await page.locator(".pdf-preview-page").count(),1,"PDF Unlock renders a page preview after password validation");
     await page.locator("#close-dialog").click();
     await page.locator('[data-category="Media"]').click();
-    assert.equal(await page.locator(".tool-card").count(),2,"Media category shows both audio/video converters");
+    assert.equal(await page.locator(".tool-card").count(),3,"Media category shows audio/video converters and social download assistant");
     const wavBase64=await page.evaluate(()=>{
       const rate=8000,samples=rate,buffer=new ArrayBuffer(44+samples*2),view=new DataView(buffer);
       const put=(offset,value)=>{for(let i=0;i<value.length;i++)view.setUint8(offset+i,value.charCodeAt(i));};
