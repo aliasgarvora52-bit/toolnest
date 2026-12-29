@@ -162,7 +162,7 @@ const server = http.createServer((req,res)=>{
     await page.locator("#img-width").fill("0");
     await page.locator("#img-file").setInputFiles({name:"sample.png",mimeType:"image/png",buffer:pngBuffer});
     await page.getByRole("button",{name:"Resize image"}).click();
-    assert.match(await page.locator("#img-result").textContent(),/Width must be a whole number/,"invalid width is rejected");
+    assert.match(await page.locator("#img-result").textContent(),/Width and height must be whole numbers/,"invalid width is rejected");
     await page.locator("#close-dialog").click();
 
     await page.locator('[data-category="Documents"]').click();
