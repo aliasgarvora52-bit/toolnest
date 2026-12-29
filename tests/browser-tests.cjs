@@ -83,6 +83,7 @@ const server = http.createServer((req,res)=>{
     await page.getByRole("button",{name:"Check download options"}).click();
     assert.match(await page.locator("#social-result").textContent(),/Enter a valid YouTube or Instagram URL/);
     await page.locator("#close-dialog").click();
+    await page.locator('[data-category="all"]').click();
     await page.setViewportSize({width:390,height:844});
     const mobileColumns=await page.locator("#tool-grid").evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(" ").length);
     assert.equal(mobileColumns,2,"mobile layout uses two tool columns");
