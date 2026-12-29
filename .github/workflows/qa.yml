@@ -33,6 +33,7 @@ jobs:
           test -f document-tools.js
           test -f audio-video-tools.js
           test -f social-download-helper.js
+          test -f _headers
       - name: Install Playwright
         run: npm install --no-save playwright@1.55.0
       - name: Install Chromium
