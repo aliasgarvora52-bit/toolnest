@@ -51,6 +51,10 @@ assert.match(output("csv", {text:'Name,Note\nAsha,"Mumbai, India"\nJohn,"He said
 throws(() => output("csv", {text:'Name,Note\nAsha,"missing close'}), /unclosed quoted field/);
 const docSandbox={window:{}};vm.runInNewContext(fs.readFileSync("document-tools.js","utf8"),docSandbox,{timeout:2000});
 assert.equal(docSandbox.window.documentTools.length,5,"five document tools are registered");
+const mediaSandbox={window:{}};vm.runInNewContext(fs.readFileSync("audio-video-tools.js","utf8"),mediaSandbox,{timeout:2000});
+assert.equal(mediaSandbox.window.audioVideoTools.length,2,"two media conversion tools are registered");
+assert.deepEqual(Array.from(mediaSandbox.window.audioVideoTools,t=>t.id),["audio-video","video-audio"]);
+assert.equal(new Set(mediaSandbox.window.audioVideoTools.map(t=>t.id)).size,2,"media tool IDs are unique");
 assert.deepEqual(Array.from(docSandbox.window.documentTools,t=>t.id),["pdf-word","word-pdf","pdf-excel","excel-pdf","pdf-unlock"]);
 assert.equal(new Set(docSandbox.window.documentTools.map(t=>t.id)).size,5,"document tool IDs are unique");
-console.log("PASS: 18 existing tools, 5 document tools, 42 functional assertions. Document conversions receive browser end-to-end tests.");
+console.log("PASS: 18 existing tools, 5 document tools, 2 media tools, 45 functional assertions. Converters receive browser end-to-end tests.");
