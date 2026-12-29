@@ -247,7 +247,7 @@ const server = http.createServer((req,res)=>{
     await page.locator(".tool-card").filter({hasText:"Video to Audio Converter"}).click();
     await page.locator("#media-input").setInputFiles({name:"created.mp4",mimeType:"video/mp4",buffer:mp4Buffer});
     await page.locator("#media-output").selectOption("mp3");
-    await page.getByRole("button",{name:"Extract audio from video"}).click();
+    await page.locator("#tool-body").getByRole("button",{name:"Extract audio from video",exact:true}).click();
     await page.locator("#media-result .download-link").waitFor({state:"visible",timeout:180000});
     assert.match(await page.locator("#media-result .download-link").getAttribute("download"),/\.mp3$/,"video to audio creates MP3");
     const mp3Info=await page.locator("#media-result .download-link").evaluate(async a=>{const b=await fetch(a.href).then(r=>r.arrayBuffer());return {size:b.byteLength,head:Array.from(new Uint8Array(b.slice(0,3)))};});
