@@ -63,6 +63,7 @@ const server = http.createServer((req,res)=>{
     assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),copiedValue,"copy result copies exact result text");
     await page.locator("#close-dialog").click();
     await page.locator(".tool-card").filter({hasText:"Percentage Calculator"}).click();
+    await page.locator("#f-part").fill("1");
     await page.locator("#f-whole").fill("0");
     await page.locator("#tool-body .action").first().click();
     assert.equal(await page.locator("#result").evaluate(el=>el.classList.contains("error")),true,"invalid calculator input is visibly marked");
