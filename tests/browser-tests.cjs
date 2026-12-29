@@ -110,8 +110,10 @@ const server = http.createServer((req,res)=>{
     await page.locator(".tool-card").filter({hasText:"Image Resizer"}).click();
     await page.locator("#img-file").setInputFiles({name:"sample.png",mimeType:"image/png",buffer:pngBuffer});
     await page.locator("#img-height").fill("10");
-    const heightDownload=page.waitForEvent("download");
     await page.getByRole("button",{name:"Resize image"}).click();
+    await page.locator(".download-link").waitFor({state:"visible"});
+    const heightDownload=page.waitForEvent("download");
+    await page.locator(".download-link").click();
     const heightFile=await heightDownload;
     const heightPath=path.join(temp,await heightFile.suggestedFilename());
     await heightFile.saveAs(heightPath);
@@ -124,8 +126,10 @@ const server = http.createServer((req,res)=>{
     await page.locator("#img-width").fill("80");
     await page.locator("#img-height").fill("30");
     await page.locator("#img-keep-ratio").uncheck();
-    const exactDownload=page.waitForEvent("download");
     await page.getByRole("button",{name:"Resize image"}).click();
+    await page.locator(".download-link").waitFor({state:"visible"});
+    const exactDownload=page.waitForEvent("download");
+    await page.locator(".download-link").click();
     const exactFile=await exactDownload;
     const exactPath=path.join(temp,await exactFile.suggestedFilename());
     await exactFile.saveAs(exactPath);
