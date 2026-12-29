@@ -11,7 +11,7 @@ const server = http.createServer((req,res)=>{
   const pathname = requested === "/" ? "/index.html" : requested;
   const file = path.resolve(root,"."+pathname);
   if(!file.startsWith(root+path.sep) && file!==path.join(root,"index.html")){res.writeHead(403);return res.end("Forbidden");}
-  fs.readFile(file,(err,data)=>{if(err){res.writeHead(404);return res.end("Not found");}res.writeHead(200,{"content-type":mime[path.extname(file)]||"application/octet-stream"});res.end(data);});
+  fs.readFile(file,(err,data)=>{if(err){res.writeHead(404);return res.end("Not found");}res.writeHead(200,{"content-type":mime[path.extname(file)]||"application/octet-stream","Cross-Origin-Opener-Policy":"same-origin","Cross-Origin-Embedder-Policy":"require-corp"});res.end(data);});
 });
 (async()=>{
   let browser;
