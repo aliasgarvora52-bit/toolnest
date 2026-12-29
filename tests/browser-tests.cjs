@@ -74,6 +74,9 @@ const server = http.createServer((req,res)=>{
     const pngBuffer=Buffer.from(pngBase64,"base64");
     const temp=await fs.promises.mkdtemp(path.join(os.tmpdir(),"toolnest-qa-"));
     await page.locator(".tool-card").filter({hasText:"Image Resizer"}).click();
+    assert.equal(await page.locator("#img-width").inputValue(),"","image resizer width starts empty");
+    assert.equal(await page.locator("#img-height").inputValue(),"","image resizer height starts empty");
+    assert.equal(await page.locator("#img-keep-ratio").isChecked(),true,"aspect ratio is preserved by default");
     await page.locator("#img-file").setInputFiles({name:"sample.png",mimeType:"image/png",buffer:pngBuffer});
     await page.locator("#img-width").fill("40");
     await page.getByRole("button",{name:"Resize image"}).click();
