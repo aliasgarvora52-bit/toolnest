@@ -25,8 +25,8 @@ const server = http.createServer((req,res)=>{
     page.on("pageerror",e=>pageErrors.push(e.message));
     await page.goto("http://127.0.0.1:4173/",{waitUntil:"domcontentloaded"});
     await page.waitForSelector(".tool-card");
-    assert.equal(await page.locator(".tool-card").count(),25,"homepage lists all 25 tools");
-    assert.match(await page.locator("#tool-count").textContent(),/25 tools/);
+    assert.equal(await page.locator(".tool-card").count(),26,"homepage lists all 26 tools");
+    assert.match(await page.locator("#tool-count").textContent(),/26 tools/);
     await page.locator("#search").fill("GST");
     assert.equal(await page.locator(".tool-card").count(),1,"search filters tools");
     assert.match(await page.locator(".tool-card").first().textContent(),/GST Calculator/);
@@ -55,6 +55,7 @@ const server = http.createServer((req,res)=>{
       await page.locator("#tool-dialog").waitFor({state:"hidden"});
     }
     await page.locator(".tool-card").filter({hasText:"GST Calculator"}).click();
+    await page.locator("#f-amount").fill("1000");
     await page.locator("#tool-body .action").first().click();
     const copiedValue=await page.locator("#result").textContent();
     await page.locator("#copy-result").click();
@@ -66,6 +67,20 @@ const server = http.createServer((req,res)=>{
     await page.locator("#tool-body .action").first().click();
     assert.equal(await page.locator("#result").evaluate(el=>el.classList.contains("error")),true,"invalid calculator input is visibly marked");
     assert.match(await page.locator("#result").textContent(),/Total cannot be zero/);
+    await page.locator("#close-dialog").click();
+    await page.locator('[data-category="Media"]').click();
+    assert.equal(await page.locator(".tool-card").count(),3,"media category includes audio/video converters and social downloader");
+    await page.locator(".tool-card").filter({hasText:"YouTube & Instagram Download Assistant"}).click();
+    await page.locator("#social-url").fill("https://youtu.be/1J999PL2E9M?si=sample");
+    await page.getByRole("button",{name:"Check download options"}).click();
+    assert.match(await page.locator("#social-result").textContent(),/YouTube link detected/);
+    assert.equal(await page.locator("#social-result a").count(),1,"YouTube Studio official route is shown");
+    await page.locator("#social-url").fill("https://www.instagram.com/reel/ABC123/");
+    await page.getByRole("button",{name:"Check download options"}).click();
+    assert.match(await page.locator("#social-result").textContent(),/Instagram link detected/);
+    await page.locator("#social-url").fill("https://example.com/video");
+    await page.getByRole("button",{name:"Check download options"}).click();
+    assert.match(await page.locator("#social-result").textContent(),/Enter a valid YouTube or Instagram URL/);
     await page.locator("#close-dialog").click();
     await page.setViewportSize({width:390,height:844});
     const mobileColumns=await page.locator("#tool-grid").evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(" ").length);
